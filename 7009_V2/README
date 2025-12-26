@@ -1,0 +1,37 @@
+#Build and Orchestration Improvements
+The original deployment relied on Makefiles, static IP networking, and manual container execution.
+This approach was replaced with a declarative docker-compose.yml, improving consistency, repeatability, and security.
+Docker Compose centralises build logic, networking, service dependencies, and runtime controls in a single version-controlled configuration. 
+Static IPs and manual host mappings were removed and replaced with Docker’s internal DNS, reducing configuration fragility and attack surface.
+
+#Container Hardening and Least Privilege
+Container security was strengthened by enforcing the principle of least privilege. 
+The web server and PHP-FPM now run as the unprivileged nginx user, while MariaDB runs under its dedicated mysql user. 
+SSH and other unnecessary services were removed to minimise the attack surface. 
+Required runtime directories are created during the image build with correct ownership to prevent permission failures at runtime.
+
+#Credential and Database Security
+Database credentials were externalised using Docker Secrets, eliminating hardcoded passwords from configuration files. 
+MariaDB initialisation was corrected by fixing SQL file permissions and ensuring deterministic database and user creation at startup. 
+Application access is scoped to its own database rather than relying on root-level access.
+
+#Runtime Security and Reliability
+Health checks and dependency conditions were added to ensure the database is fully ready before the web service starts, preventing race conditions. 
+The no-new-privileges security option restricts privilege escalation, and restart policies improve resilience in case of service failure.
+
+#How to Run the System
+From the project root directory(7009):
+docker compose up --build -d
+
+
+#Access the application at:
+http://localhost/
+
+
+#To stop the system:
+docker compose down
+
+
+#To reset the database state:
+docker compose down -v
+docker compose up --build -d
